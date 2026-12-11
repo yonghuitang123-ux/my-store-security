@@ -13,6 +13,27 @@ with keys, hosts and internal ids removed. Each piece answers a specific risk I 
 into while running the store, where several AI coding agents and an AI operations
 assistant also work on the system.
 
+## Quick verification
+
+This repository contains selected, sanitized examples from security work on a store I own and operate. It is a record of actual problems and controls, **not** the full production source tree or a ready-to-install security package.
+
+To reproduce the checks that have public automated tests, use **Node.js 22+**:
+
+```bash
+node --experimental-strip-types --test src/scoped-admin-key.test.ts
+```
+
+The tests exercise the standalone [admin-key policy](src/scoped-admin-key-policy.ts): account endpoint restrictions, read/write boundaries, key-title selection and token parsing. [GitHub Actions](.github/workflows/security-tests.yml) runs the same tests on pushes and pull requests. This is a **unit test of the example policy**, not a full end-to-end security assessment of Medusa.
+
+Other reviewable material:
+
+- [Payment webhook case study](docs/webhooks.md): signed events, deduplication, and an actual out-of-order invoice event I fixed.
+- [Rate-limit example](src/rate-limit.ts): in-process throttling and the trust boundary around Cloudflare-provided client IPs.
+- [Read-only payment watchdog](ops/payment-integrity-check.py): example checks for payments without matching orders.
+- [Deployment guard](ops/predeploy-guard.mjs): source-level invariants checked before a deploy; this does not prove the runtime security properties of a deployed application.
+
+**Scope and limitations:** The examples have production-specific keys, hostnames and identifiers removed. Some paths and policy settings are illustrative and must be adapted before reuse. A single-process in-memory rate limiter is not a distributed rate limit, the client-IP header must come through a trusted ingress, and pattern-based checks cannot replace behavioral testing. Production deployment details and customer data are intentionally not published.
+
 ## Threat model
 
 | Risk | What could go wrong | Control |
@@ -79,9 +100,9 @@ only when money is involved.
 `ops/deploy.sh`
 
 `flock` serialises deploys. Every deploy builds from the current source, so no
-agent can ship a stale image over another's edits. It waits for health checks
-before releasing the lock, prunes old images under the lock, and appends every
-attempt, including rejections, to an audit log.
+agent can ship a stale image over another's edits. For storefront deploys, Docker Compose waits for health checks
+before releasing the lock. The script prunes old images under the lock and appends
+every attempt, including rejections, to an audit log.
 
 ## 6. Pre-deploy invariant guard
 
