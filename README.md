@@ -1,5 +1,9 @@
 # my-store-security
 
+Maintained by Yonghui Tang, owner of ViralMomentum LLC, which runs
+[dogevera.com](https://dogevera.com) and [claylune.com](https://claylune.com)
+(the operator is named in each site's [terms](https://dogevera.com/content/terms-of-use)).
+
 How I secure the online store I run myself: a [Medusa v2](https://medusajs.com)
 backend, Next.js storefronts, Postgres in Docker and Caddy behind Cloudflare, with Stripe
 and PayPal payments on a single VPS.
